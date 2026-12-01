@@ -1,5 +1,4 @@
 const { exists, put, getJson, hashPin, same, body, SECRET, TOKEN } = require('./_lib');
-const SETUP_HASH = process.env.SETUP_HASH || '';
 const codeHash = (c) => hashPin('setup:' + String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function clean(s) {
@@ -25,15 +24,8 @@ module.exports = async (req, res) => {
   if (!SECRET || !TOKEN) return res.status(500).json({ error: 'config' });
   const b = await body(req); const action = b.action; const pin = String(b.pin || '');
   try {
-    const auth = await getJson('auth.json', null);
-        if (!auth) {
-      if (action === 'setup' && (await exists('auth.json'))) { await sleep(500); return res.status(403).json({ error: 'code' }); }
-      if (action !== 'setup' || pin.length < 4 || pin.length > 40) { await sleep(300); return res.status(401).json({ error: 'pin' }); }
-      if (!SETUP_HASH || !same(codeHash(b.code), SETUP_HASH)) { await sleep(900); return res.status(403).json({ error: 'code' }); }
-      await put('auth.json', JSON.stringify({ h: hashPin(pin) }), 'application/json');
-      return res.json({ ok: true });
-    }
-    if (!same(hashPin(pin), auth.h)) { await sleep(800); return res.status(401).json({ error: 'pin' }); }
+    const KH = process.env.KEY_HASH || '';
+    if (!KH || !pin || pin.length < 20 || !same(hashPin('key:' + pin), KH)) { await sleep(800); return res.status(401).json({ error: 'key' }); }
     if (action === 'login') return res.json({ ok: true, state: await getJson('state.json', { edits: {}, added: [], offers: [] }) });
     if (action === 'save') { const s = clean(b.state || {}); await put('state.json', JSON.stringify(s), 'application/json'); return res.json({ ok: true, state: s }); }
     if (action === 'upload') {
@@ -42,10 +34,6 @@ module.exports = async (req, res) => {
       const ext = m[1] === 'jpeg' ? 'jpg' : m[1];
       const r = await put('img/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext, Buffer.from(m[2], 'base64'), 'image/' + m[1]);
       return res.json({ ok: true, url: r.url });
-    }
-    if (action === 'changepin') {
-      const np = String(b.newpin || ''); if (np.length < 4 || np.length > 40) return res.status(400).json({ error: 'newpin' });
-      await put('auth.json', JSON.stringify({ h: hashPin(np) }), 'application/json'); return res.json({ ok: true });
     }
     return res.status(400).json({ error: 'action' });
   } catch (e) { return res.status(500).json({ error: 'server', detail: String(e.message || e).slice(0, 160) }); }
