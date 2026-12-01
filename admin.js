@@ -110,13 +110,15 @@
   function tryLogin(p) { pin = p; return api('login').then(function (r) { if (r.ok) { sessionStorage.setItem('adm', pin); enter(r.state); return true; } return false; }); }
   function retryLogin(p, n) { return tryLogin(p).then(function (ok) { if (ok || n <= 1) return ok; return new Promise(function (r) { setTimeout(r, 900); }).then(function () { return retryLogin(p, n - 1); }); }); }
   $('go').addEventListener('click', function () {
-    var p = $('pin').value; if (p.length < 4) return msg('الرقم السري 4 حروف أو أرقام على الأقل', true);
-    var first = $('go').dataset.setup === '1'; $('go').disabled = true;
-    (first ? api('setup', { pin: p }).then(function (r) { return r.ok ? retryLogin(p, 8) : false; }) : tryLogin(p)).then(function (ok) { if (!ok) msg('الرقم السري غلط', true); }).catch(function () { msg('مشكلة في النت', true); }).then(function () { $('go').disabled = false; });
+    var p = $('pin').value; if (p.length < 4) return msg('اكتب الرقم السري', true);
+    $('go').disabled = true;
+    tryLogin(p).then(function (ok) { if (!ok) msg('الرقم السري غلط', true); }).catch(function () { msg('مشكلة في النت', true); }).then(function () { $('go').disabled = false; });
+  });
+  $('act').addEventListener('click', function () {
+    var p = $('pin').value, c = $('code').value; if (p.length < 4) return msg('اختار رقم سري 4 حروف أو أرقام على الأقل', true); if (!c.trim()) return msg('اكتب كود التفعيل', true);
+    $('act').disabled = true;
+    api('setup', { pin: p, code: c }).then(function (r) { if (r.ok) return retryLogin(p, 8).then(function (ok) { if (!ok) msg('اتفعل. جرب دخول بالرقم السري.', true); }); msg(r.error === 'code' ? 'كود التفعيل غلط أو اتستخدم قبل كده' : 'الرقم السري غلط', true); }).catch(function () { msg('مشكلة في النت', true); }).then(function () { $('act').disabled = false; });
   });
   window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
-  api('status').then(function (r) {
-    if (!r.setup) { $('gateT').textContent = 'أول مرة: اختار رقم سري للإدارة'; $('go').textContent = 'حفظ الرقم السري'; $('go').dataset.setup = '1'; }
-    var saved = sessionStorage.getItem('adm'); if (r.setup && saved) tryLogin(saved);
-  });
+  var saved = sessionStorage.getItem('adm'); if (saved) tryLogin(saved);
 })();
