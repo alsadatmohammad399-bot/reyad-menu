@@ -7,7 +7,7 @@
   $('logoimg').src = IMG.logo;
   var fav = document.createElement('link'); fav.rel = 'icon'; fav.href = IMG.logo; document.head.appendChild(fav);
   $('callbtn').href = 'tel:+' + CALL_PHONE;
-  $('callbtn').textContent = 'اتصل ' + PHONE_LOCAL;
+  $('callbtn').innerHTML = 'اتصل <bdi dir="ltr">' + PHONE_LOCAL + '</bdi>';
 
   // chips + menu
   $('chips').innerHTML = cats.map(function (c) { return '<button type="button" data-c="' + c.id + '">' + c.title + '</button>'; }).join('');
@@ -25,7 +25,7 @@
     return '<button type="button" class="br" data-b="' + b.id + '"><b>' + b.name + '</b><small>' + b.address + '</small></button>';
   }).join('');
   $('foot').innerHTML = '<b>مطعم الرياض · EL REYAD RESTAURANT</b>' + branches.map(function (b) { return '<p>' + b.name + ': ' + b.address + '</p>'; }).join('') +
-    '<p>للشكاوى والاقتراحات: اتصال ' + PHONE_LOCAL + '</p>';
+    '<p>للشكاوى والاقتراحات: اتصال <bdi dir="ltr">' + PHONE_LOCAL + '</bdi></p>';
 
   function ctl(i) {
     var q = qty[i.id] || 0;
