@@ -11,9 +11,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("theme")||"light")}catch(e){document.documentElement.setAttribute("data-theme","light")}</script>
 </head>
 <body>
 <header class="hero">
+  <div class="themes" role="group" aria-label="اللون"><button type="button" data-t="light" aria-pressed="true">فاتح</button><button type="button" data-t="dark" aria-pressed="false">داكن</button></div>
   <img class="logo" id="logoimg" alt="شعار مطعم الرياض" width="96" height="96">
   <h1>مطعم الرياض</h1>
   <p class="tag">مشويات · مندي · طواجن</p>
@@ -45,5 +47,6 @@
 <script src="images.js"></script>
 <script src="app.js"></script>
 <script src="qr.js"></script>
+<script src="theme.js"></script>
 </body>
 </html>
