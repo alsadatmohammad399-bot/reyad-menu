@@ -101,24 +101,12 @@
     var b = this; b.disabled = true; msg('بيحفظ...');
     api('save', { state: S }).then(function (r) { if (r.ok) { S = r.state; dirty = false; renderAll(); msg('اتحفظ واتنشر على الموقع'); } else { b.disabled = false; msg('مفيش حفظ. حاول تاني.', true); } }).catch(function () { b.disabled = false; msg('مشكلة في النت', true); });
   });
-  $('chg').addEventListener('click', function () {
-    var np = $('newpin').value; if (np.length < 4) return msg('الرقم السري 4 حروف أو أرقام على الأقل', true);
-    api('changepin', { newpin: np }).then(function (r) { if (r.ok) { pin = np; sessionStorage.setItem('adm', pin); $('newpin').value = ''; msg('اتغير الرقم السري'); } else msg('مفيش تغيير', true); });
-  });
-  $('out').addEventListener('click', function () { sessionStorage.removeItem('adm'); location.reload(); });
+  $('out').addEventListener('click', function () { try { localStorage.removeItem('admk'); } catch (e) { } location.href = './'; });
   function enter(state) { S = state || S; S.edits = S.edits || {}; S.added = S.added || []; S.offers = S.offers || []; $('gate').hidden = true; $('panel').hidden = false; renderAll(); }
-  function tryLogin(p) { pin = p; return api('login').then(function (r) { if (r.ok) { sessionStorage.setItem('adm', pin); enter(r.state); return true; } return false; }); }
-  function retryLogin(p, n) { return tryLogin(p).then(function (ok) { if (ok || n <= 1) return ok; return new Promise(function (r) { setTimeout(r, 900); }).then(function () { return retryLogin(p, n - 1); }); }); }
-  $('go').addEventListener('click', function () {
-    var p = $('pin').value; if (p.length < 4) return msg('اكتب الرقم السري', true);
-    $('go').disabled = true;
-    tryLogin(p).then(function (ok) { if (!ok) msg('الرقم السري غلط', true); }).catch(function () { msg('مشكلة في النت', true); }).then(function () { $('go').disabled = false; });
-  });
-  $('act').addEventListener('click', function () {
-    var p = $('pin').value, c = $('code').value; if (p.length < 4) return msg('اختار رقم سري 4 حروف أو أرقام على الأقل', true); if (!c.trim()) return msg('اكتب كود التفعيل', true);
-    $('act').disabled = true;
-    api('setup', { pin: p, code: c }).then(function (r) { if (r.ok) return retryLogin(p, 8).then(function (ok) { if (!ok) msg('اتفعل. جرب دخول بالرقم السري.', true); }); msg(r.error === 'code' ? 'كود التفعيل غلط أو اتستخدم قبل كده' : 'الرقم السري غلط', true); }).catch(function () { msg('مشكلة في النت', true); }).then(function () { $('act').disabled = false; });
-  });
+  function tryLogin(k) { pin = k; return api('login').then(function (r) { if (r.ok) { try { localStorage.setItem('admk', k); } catch (e) { } enter(r.state); return true; } return false; }); }
   window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
-  var saved = sessionStorage.getItem('adm'); if (saved) tryLogin(saved);
+  var key = ''; var m = /[#&?]k=([A-Za-z0-9_-]{20,80})/.exec(location.hash || ''); if (m) { key = m[1]; try { history.replaceState(null, '', location.pathname); } catch (e) { } }
+  if (!key) { try { key = localStorage.getItem('admk') || ''; } catch (e) { } }
+  if (key) tryLogin(key).then(function (ok) { if (!ok) { try { localStorage.removeItem('admk'); } catch (e) { } $('gate').hidden = false; } }).catch(function () { $('gate').hidden = false; });
+  else $('gate').hidden = false;
 })();
