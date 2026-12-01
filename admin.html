@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>إدارة المنيو</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="admin.css">
+<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("theme")||"light")}catch(e){document.documentElement.setAttribute("data-theme","light")}</script>
+</head>
+<body class="adm">
+<div class="amsg" id="msg" hidden></div>
+<section class="agate" id="gate"><h1>إدارة المنيو</h1><p id="gateT">اكتب الرقم السري</p><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" aria-label="الرقم السري"><button type="button" id="go" class="abtn">دخول</button><p><a href="./">رجوع للمنيو</a></p></section>
+<section class="apanel" id="panel" hidden>
+  <header><h1>إدارة المنيو</h1><a href="./">المنيو</a></header>
+  <nav class="atabs"><button type="button" data-tab="tItems" aria-pressed="true">الأصناف</button><button type="button" data-tab="tOffers" aria-pressed="false">العروض</button><button type="button" data-tab="tSec" aria-pressed="false">الأمان</button></nav>
+  <div id="tItems">
+    <div class="acard"><h2>إضافة صنف جديد</h2>
+      <label>القسم<select id="acat"></select></label>
+      <label>الاسم<input id="aname"></label>
+      <label>السعر (جنيه)<input id="aprice" type="number" inputmode="decimal" min="0"></label>
+      <label>وصف (اختياري)<input id="anote"></label>
+      <label>صورة (اختياري)<input id="aphoto" type="file" accept="image/*"></label>
+      <button type="button" id="addItem" class="abtn">إضافة</button></div>
+    <h2>الأصناف الحالية</h2><p class="hint">غيّر الاسم أو السعر، أو اخفي الصنف، أو غيّر صورته. بعد التعديل اضغط حفظ ونشر.</p>
+    <div id="items"></div>
+  </div>
+  <div id="tOffers" hidden>
+    <div class="acard"><h2>إضافة عرض</h2>
+      <label>عنوان العرض<input id="otitle"></label>
+      <label>السعر (جنيه)<input id="oprice" type="number" inputmode="decimal" min="0"></label>
+      <label>تفاصيل (اختياري)<input id="onote"></label>
+      <label>ينتهي في (اختياري)<input id="oend" type="date"></label>
+      <label>صورة (اختياري)<input id="ophoto" type="file" accept="image/*"></label>
+      <button type="button" id="addOffer" class="abtn">إضافة العرض</button></div>
+    <h2>العروض الحالية</h2><p class="hint">العرض بيختفي لوحده بعد تاريخ الانتهاء.</p>
+    <div id="offers"></div>
+  </div>
+  <div id="tSec" hidden>
+    <div class="acard"><h2>تغيير الرقم السري</h2><label>الرقم السري الجديد<input id="newpin" type="password" autocomplete="new-password"></label><button type="button" id="chg" class="abtn">تغيير</button></div>
+    <button type="button" id="out" class="abtn ghost">تسجيل خروج</button>
+  </div>
+  <div class="asave"><button type="button" id="save" class="abtn" disabled>حفظ ونشر</button></div>
+</section>
+<script src="data.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
