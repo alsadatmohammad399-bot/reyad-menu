@@ -16,7 +16,7 @@ window.__startMenu = function () {
       (c.photo ? '<img src="' + IMG[c.photo] + '" alt="" loading="lazy" width="64" height="64">' : '<span class="dot"></span>') +
       '<div><h2>' + c.title + '</h2>' + (c.note ? '<p>' + c.note + '</p>' : '') + '</div></div><ul class="grid">' +
       c.items.map(function (i) {
-        return '<li id="it-' + i.id + '">' + (i.photoUrl ? '<img class="ph" src="' + i.photoUrl + '" alt="" loading="lazy">' : '') + '<div class="nm">' + i.name + '</div>' + (i.note ? '<div class="nt">' + i.note + '</div>' : '') +
+        return '<li id="it-' + i.id + '">' + (i.photoUrl ? '<img class="ph" src="' + i.photoUrl + '" alt="" loading="lazy">' : i.photo && IMG[i.photo] ? '<img class="ph" src="' + IMG[i.photo] + '" alt="' + i.name + '" loading="lazy" width="170" height="170">' : '') + '<div class="nm">' + i.name + '</div>' + (i.note ? '<div class="nt">' + i.note + '</div>' : '') +
           '<div class="row"><span class="pr">' + (i.price !== null ? ar(i.price) + ' ج' : 'السعر عند التأكيد') + '</span><span class="ctl"></span></div></li>';
       }).join('') + '</ul></section>';
   }).join('');
@@ -25,7 +25,7 @@ window.__startMenu = function () {
     return '<button type="button" class="br" data-b="' + b.id + '"><b>' + b.name + '</b><small>' + b.address + '</small></button>';
   }).join('');
   $('foot').innerHTML = '<b>مطعم الرياض · EL REYAD RESTAURANT</b>' + branches.map(function (b) { return '<p>' + b.name + ': ' + b.address + '</p>'; }).join('') +
-    '<p>للشكاوى والاقتراحات: اتصال <bdi dir="ltr">' + PHONE_LOCAL + '</bdi></p>' + '<p class="alink"><a href="admin.html">إدارة</a></p>';
+    '<p>للشكاوى والاقتراحات: اتصال <bdi dir="ltr">' + PHONE_LOCAL + '</bdi></p>';
 
   function ctl(i) {
     var q = qty[i.id] || 0;
