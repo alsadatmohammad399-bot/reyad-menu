@@ -1,4 +1,4 @@
-(function () {
+window.__startMenu = function () {
   var qty = {}, mode = 'delivery', branch = 'main';
   var $ = function (id) { return document.getElementById(id); };
   var ar = function (n) { return n.toLocaleString('ar-EG'); };
@@ -16,7 +16,7 @@
       (c.photo ? '<img src="' + IMG[c.photo] + '" alt="" loading="lazy" width="64" height="64">' : '<span class="dot"></span>') +
       '<div><h2>' + c.title + '</h2>' + (c.note ? '<p>' + c.note + '</p>' : '') + '</div></div><ul class="grid">' +
       c.items.map(function (i) {
-        return '<li id="it-' + i.id + '"><div class="nm">' + i.name + '</div>' + (i.note ? '<div class="nt">' + i.note + '</div>' : '') +
+        return '<li id="it-' + i.id + '">' + (i.photoUrl ? '<img class="ph" src="' + i.photoUrl + '" alt="" loading="lazy">' : '') + '<div class="nm">' + i.name + '</div>' + (i.note ? '<div class="nt">' + i.note + '</div>' : '') +
           '<div class="row"><span class="pr">' + (i.price !== null ? ar(i.price) + ' ج' : 'السعر عند التأكيد') + '</span><span class="ctl"></span></div></li>';
       }).join('') + '</ul></section>';
   }).join('');
@@ -25,7 +25,7 @@
     return '<button type="button" class="br" data-b="' + b.id + '"><b>' + b.name + '</b><small>' + b.address + '</small></button>';
   }).join('');
   $('foot').innerHTML = '<b>مطعم الرياض · EL REYAD RESTAURANT</b>' + branches.map(function (b) { return '<p>' + b.name + ': ' + b.address + '</p>'; }).join('') +
-    '<p>للشكاوى والاقتراحات: اتصال <bdi dir="ltr">' + PHONE_LOCAL + '</bdi></p>';
+    '<p>للشكاوى والاقتراحات: اتصال <bdi dir="ltr">' + PHONE_LOCAL + '</bdi></p>' + '<p class="alink"><a href="admin.html">إدارة</a></p>';
 
   function ctl(i) {
     var q = qty[i.id] || 0;
@@ -91,4 +91,4 @@
     }
   });
   refreshBranches(); render();
-})();
+};
