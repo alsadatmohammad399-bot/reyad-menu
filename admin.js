@@ -108,10 +108,11 @@
   $('out').addEventListener('click', function () { sessionStorage.removeItem('adm'); location.reload(); });
   function enter(state) { S = state || S; S.edits = S.edits || {}; S.added = S.added || []; S.offers = S.offers || []; $('gate').hidden = true; $('panel').hidden = false; renderAll(); }
   function tryLogin(p) { pin = p; return api('login').then(function (r) { if (r.ok) { sessionStorage.setItem('adm', pin); enter(r.state); return true; } return false; }); }
+  function retryLogin(p, n) { return tryLogin(p).then(function (ok) { if (ok || n <= 1) return ok; return new Promise(function (r) { setTimeout(r, 900); }).then(function () { return retryLogin(p, n - 1); }); }); }
   $('go').addEventListener('click', function () {
     var p = $('pin').value; if (p.length < 4) return msg('الرقم السري 4 حروف أو أرقام على الأقل', true);
     var first = $('go').dataset.setup === '1'; $('go').disabled = true;
-    (first ? api('setup', { pin: p }).then(function (r) { return r.ok ? tryLogin(p) : false; }) : tryLogin(p)).then(function (ok) { if (!ok) msg('الرقم السري غلط', true); }).catch(function () { msg('مشكلة في النت', true); }).then(function () { $('go').disabled = false; });
+    (first ? api('setup', { pin: p }).then(function (r) { return r.ok ? retryLogin(p, 8) : false; }) : tryLogin(p)).then(function (ok) { if (!ok) msg('الرقم السري غلط', true); }).catch(function () { msg('مشكلة في النت', true); }).then(function () { $('go').disabled = false; });
   });
   window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
   api('status').then(function (r) {
