@@ -18,6 +18,12 @@ async function getJson(path, fallback) {
   if (!r.ok) throw new Error('blob get ' + r.status);
   return r.json();
 }
+async function exists(path) {
+  const r = await fetch(API + '/?limit=5&prefix=' + encodeURIComponent(path), { headers: H(), cache: 'no-store' });
+  if (!r.ok) throw new Error('blob list ' + r.status);
+  const j = await r.json();
+  return (j.blobs || []).some((b) => b.pathname === path);
+}
 const hashPin = (pin) => crypto.createHmac('sha256', SECRET).update(String(pin)).digest('hex');
 function same(a, b) { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y); }
 async function body(req) {
@@ -25,4 +31,4 @@ async function body(req) {
   let s = ''; for await (const c of req) s += c;
   try { return JSON.parse(s || '{}'); } catch (e) { return {}; }
 }
-module.exports = { put, getJson, hashPin, same, body, SECRET, TOKEN };
+module.exports = { exists, put, getJson, hashPin, same, body, SECRET, TOKEN };
