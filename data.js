@@ -1,9 +1,10 @@
+
 let n = 0;
 const it = (name, price, note) => ({ id: 'i' + ++n, name, price, note });
 
 const PHONE = '201015861991';
 const CALL_PHONE = '201015861991';
-const PHONE_LOCAL = '010 158 619 91';
+const PHONE_LOCAL = '010 1586 1991';
 
 const branches = [
     { id: 'main', name: 'الفرع الرئيسي', address: 'الدواويس - القصاصين الجديدة، بجوار أبو نصار للتنمية الزراعية - الإسماعيلية' },
