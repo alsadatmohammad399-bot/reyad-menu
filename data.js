@@ -73,3 +73,8 @@ const cats = [
         it('تسوية فرخة', null), it('تسوية خروف', null), it('تسوية كيلو كفتة', null), it('تسوية تيس', null), it('تسوية كيلو لحمة', null), it('تسوية ديك رومي', null), it('تسوية حمام', null), it('تسوية بط', null),
     ] },
 ];
+
+(function () {
+  var map = [[/^ريش ضاني/, 'lamb'], [/^كباب ضاني/, 'kebab'], [/^¼ كباب/, 'kebab'], [/^فراخ تكا/, 'roast'], [/^فراخ شيش/, 'tikka'], [/^شيش طاووق - /, 'shishtaouk'], [/^مشكل مشاوي/, 'mix'], [/^¼ مشكل مشاوي/, 'mix'], [/^كانز/, 'pepsi'], [/^مياه معدنية/, 'water'], [/^طاجن مكرونة بشام/, 'bech']];
+  cats.forEach(function (c) { c.items.forEach(function (i) { map.forEach(function (m) { if (m[0].test(i.name)) i.photo = m[1]; }); }); });
+})();
