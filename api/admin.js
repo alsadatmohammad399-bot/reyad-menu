@@ -1,4 +1,6 @@
 const { put, getJson, hashPin, same, body, SECRET, TOKEN } = require('./_lib');
+const SETUP_HASH = process.env.SETUP_HASH || '';
+const codeHash = (c) => hashPin('setup:' + String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function clean(s) {
   const t = (v, n) => String(v == null ? '' : v).slice(0, n);
@@ -24,9 +26,9 @@ module.exports = async (req, res) => {
   const b = await body(req); const action = b.action; const pin = String(b.pin || '');
   try {
     const auth = await getJson('auth.json', null);
-    if (action === 'status') return res.json({ setup: !!auth });
-    if (!auth) {
-      if (action !== 'setup' || pin.length < 4 || pin.length > 40) return res.status(400).json({ error: 'setup' });
+        if (!auth) {
+      if (action !== 'setup' || pin.length < 4 || pin.length > 40) { await sleep(300); return res.status(401).json({ error: 'pin' }); }
+      if (!SETUP_HASH || !same(codeHash(b.code), SETUP_HASH)) { await sleep(900); return res.status(403).json({ error: 'code' }); }
       await put('auth.json', JSON.stringify({ h: hashPin(pin) }), 'application/json');
       return res.json({ ok: true });
     }
